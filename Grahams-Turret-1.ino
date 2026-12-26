@@ -166,19 +166,25 @@ void loop() {
 
 
 void roulette() {
-    int rvalue = random(50, 1001 );
-    int dvalue = random(250,2501);
-    int svalue = random(1, 180);
-    if (svalue >= 90) {
-        svalue++;
+    for (int shot = 0; shot < 6; shot++) {
+        int rvalue = random(50, 420);
+        int dvalue = random(250, 2501);
+        int svalue = random(1, 180);
+
+        if (svalue >= 90) {
+            svalue++;
+        }
+
+        yawServo.write(svalue);
+        delay(dvalue);
+        yawServo.write(yawStopSpeed);
+        delay(5);
+
+        rollServo.write(rollStopSpeed + rollMoveSpeed);
+        delay(rvalue);  // A fresh random shot length each pass
+        rollServo.write(rollStopSpeed);
+        delay(5000);    // Pause before the next pass
     }
-    yawServo.write(svalue);
-    delay(dvalue);
-    yawServo.write(yawStopSpeed);
-    delay(5);
-    rollServo.write(rollMoveSpeed);
-    delay(rvalue);
-    rollServo.write(rollStopSpeed);
 }
 
 void checkPasscode() {
@@ -207,10 +213,10 @@ void addPasscodeDigit(char digit) {
 }
 
 void handleCommand(int command) {
-    if((IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT) && !passcodeEntered){ // this checks to see if the command is a repeat
-    Serial.println("DEBOUNCING REPEATED NUMBER - IGNORING INPUT");
-    return; //discarding the repeated numbers prevent you from accidentally inputting a number twice
-    }
+    if (IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT) {
+    Serial.println("Ignoring repeated remote command");
+    return;
+}
 
     switch (command) {
         case up:
